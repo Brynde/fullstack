@@ -30,11 +30,18 @@ const App = () => {
     const contactObject = {
       name: newName,
       number: newNumber,
+      id: String(persons.length + 1),
     }
-
-    setPersons(persons.concat(contactObject))
-    setNewName('')
-    setNewNumber('')
+    axios
+      .post('http://localhost:3001/persons', contactObject)
+      .then(response => {
+        setPersons(persons.concat(response.data))
+        setNewName('')
+        setNewNumber('')
+      })
+      .catch(error => {
+        console.error('Error adding person:', error)
+      })
   }
 
   const handleNameChange = (event) => {setNewName(event.target.value)}
