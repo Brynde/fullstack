@@ -1,5 +1,4 @@
 import { useState, useEffect } from 'react'
-import axios from 'axios'
 import Filter from './components/Filter'
 import InputForm from './components/InputForm'
 import Person from './components/Person'
@@ -47,6 +46,21 @@ const App = () => {
       })
   }
 
+  const deletePerson = (person) => {
+    if (!window.confirm(`Delete ${person.name} ?`)) {
+      return
+    }
+
+    personService
+      .remove(person.id)
+      .then(() => {
+        setPersons(persons.filter(p => p.id !== person.id))
+      })
+      .catch(error => {
+        console.error('Error deleting person:', error)
+      })
+  }
+
   const handleNameChange = (event) => {setNewName(event.target.value)}
   const handleNumberChange = (event) => {setNewNumber(event.target.value)}
   const handleFilterChange = (event) => setFilter(event.target.value)
@@ -69,7 +83,7 @@ const App = () => {
         />
       <h2>Numbers</h2>
       <div>
-        <Person person={personsToShow}/>
+        <Person persons={personsToShow} deletePerson={deletePerson}/>
       </div>
     </div>
   )
