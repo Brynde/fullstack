@@ -18,13 +18,31 @@ const App = () => {
       })
   }, [])
 
+  const editPerson = (person) => {
+    const updatedPerson = { ...person, number: newNumber }
+
+    personService
+      .update(person.id, updatedPerson)
+      .then(response => {
+        setPersons(persons.map(p => p.id === person.id ? response.data : p))
+        setNewName('')
+        setNewNumber('')
+      })
+      .catch(error => {
+        console.error('Error updating person:', error)
+      })
+  }
+
   const addPerson = (event) => {
     event.preventDefault()
 
     const lowercaseName = newName.toLowerCase()
 
     if (persons.some(person => person.name.toLowerCase() === lowercaseName)) {
-      alert(`${newName} is already added to the phonebook`)
+      if (!window.confirm(`${newName} is already added to phonebook, replace the old number with a new one?`)) {
+        return
+      }
+      editPerson(persons.find(person => person.name.toLowerCase() === lowercaseName))
       return
     }
 
