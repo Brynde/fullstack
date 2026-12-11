@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import Notification from './components/Notification'
 import Filter from './components/Filter'
 import InputForm from './components/InputForm'
 import Person from './components/Person'
@@ -9,7 +10,8 @@ const App = () => {
   const [newName, setNewName] = useState('')
   const [newNumber, setNewNumber] = useState('')
   const [filter, setFilter] = useState('')
-
+  const [successMessage, setSuccessMessage] = useState(null)
+  const [errorMessage, setErrorMessage] = useState(null)
   useEffect(() => {
     personService
       .getAll()
@@ -27,9 +29,17 @@ const App = () => {
         setPersons(persons.map(p => p.id === person.id ? response.data : p))
         setNewName('')
         setNewNumber('')
+        setSuccessMessage(`Updated ${person.name}'s number`)
+        setTimeout(() => {
+          setSuccessMessage(null)
+        }, 5000)
       })
       .catch(error => {
-        console.error('Error updating person:', error)
+        setErrorMessage(`Information of ${person.name} has already been removed from server`)
+        setTimeout(() => {
+          setErrorMessage(null)
+        }, 5000)
+        setPersons(persons.filter(p => p.id !== person.id))
       })
   }
 
@@ -58,9 +68,16 @@ const App = () => {
         setPersons(persons.concat(response.data))
         setNewName('')
         setNewNumber('')
+        setSuccessMessage(`Added ${newName}`)
+        setTimeout(() => {
+          setSuccessMessage(null)
+        }, 5000)
       })
       .catch(error => {
-        console.error('Error adding person:', error)
+        setErrorMessage(error.response.data.error)
+        setTimeout(() => {
+          setErrorMessage(null)
+        }, 5000)
       })
   }
 
@@ -73,9 +90,18 @@ const App = () => {
       .remove(person.id)
       .then(() => {
         setPersons(persons.filter(p => p.id !== person.id))
+        setSuccessMessage(`Deleted ${person.name}`)
+        console.log();
+        setTimeout(() => {
+          setSuccessMessage(null)
+        }, 5000)
       })
       .catch(error => {
-        console.error('Error deleting person:', error)
+        setErrorMessage(`Information of ${person.name} has already been removed from server`)
+        setTimeout(() => {
+          setErrorMessage(null)
+        }, 5000)
+        setPersons(persons.filter(p => p.id !== person.id))
       })
   }
 
@@ -90,6 +116,8 @@ const App = () => {
   return (
     <div>
       <h2>Phonebook</h2>
+      <Notification message={errorMessage} />
+      <Notification message={successMessage} />
         <Filter filter={filter} handleFilterChange={handleFilterChange} />
       <h3>Add a new</h3>
         <InputForm
